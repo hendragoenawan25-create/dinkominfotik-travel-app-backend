@@ -16,4 +16,9 @@ const deleteAttachment = async (id) => {
   return rows[0];
 };
 
-module.exports = { createAttachment, getAttachmentsByTravel, deleteAttachment };
+const getAttachmentById = async (id) => {
+  const { rows } = await db.query('SELECT * FROM attachments WHERE id=$1', [id]);
+  return rows[0];
+};
+
+module.exports = { createAttachment, getAttachmentsByTravel, deleteAttachment, getAttachmentById };

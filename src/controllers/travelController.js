@@ -84,9 +84,16 @@ const listAttachments = async (req, res, next) => {
 
 const deleteAttachment = async (req, res, next) => {
   try {
-    const att = await attachmentModel.deleteAttachment(req.params.attId);
+    const att = await attachmentModel.getAttachmentById(req.params.attId);
     if (!att) return res.status(404).json({ error: 'Not found' });
-    res.json(att);
+    const travel = await travelModel.getTravelById(att.travel_id);
+    if (!travel) return res.status(404).json({ error: 'Not found' });
+    if (travel.user_id !== req.userId && (await userModel.findById(req.userId)).role !== 'admin') return res.status(403).json({ error: 'Forbidden' });
+    // remove physical file
+    const fs = require('fs').promises;
+    try { await fs.unlink(att.filepath); } catch (e) { /* ignore missing file */ }
+    const deleted = await attachmentModel.deleteAttachment(req.params.attId);
+    res.json(deleted);
   } catch (err) { next(err); }
 };
 

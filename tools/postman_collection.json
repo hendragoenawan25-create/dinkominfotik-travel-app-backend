@@ -1,0 +1,50 @@
+{
+  "info": {
+    "name": "DinkomInfotik Travel API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [{"key":"Content-Type","value":"application/json"}],
+        "body": {"mode":"raw","raw":"{\n  \"name\": \"User\",\n  \"email\": \"user@example.com\",\n  \"password\": \"password\"\n}"},
+        "url": {"raw":"{{baseUrl}}/api/auth/register","host":["{{baseUrl}}"],"path":["api","auth","register"]}
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [{"key":"Content-Type","value":"application/json"}],
+        "body": {"mode":"raw","raw":"{\n  \"email\": \"user@example.com\",\n  \"password\": \"password\"\n}"},
+        "url": {"raw":"{{baseUrl}}/api/auth/login","host":["{{baseUrl}}"],"path":["api","auth","login"]}
+      }
+    },
+    {
+      "name": "Create Travel",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key":"Content-Type","value":"application/json"},
+          {"key":"Authorization","value":"Bearer {{token}}"}
+        ],
+        "body": {"mode":"raw","raw":"{\n  \"title\": \"Office Meeting\",\n  \"purpose\": \"Vendor meeting\",\n  \"destination\": \"Bandung\",\n  \"start_date\": \"2025-12-20\",\n  \"end_date\": \"2025-12-22\"\n}"},
+        "url": {"raw":"{{baseUrl}}/api/travels","host":["{{baseUrl}}"],"path":["api","travels"]}
+      }
+    },
+    {
+      "name": "List Travels",
+      "request": {
+        "method": "GET",
+        "header": [{"key":"Authorization","value":"Bearer {{token}}"}],
+        "url": {"raw":"{{baseUrl}}/api/travels","host":["{{baseUrl}}"],"path":["api","travels"]}
+      }
+    }
+  ],
+  "variable": [
+    {"key":"baseUrl","value":"http://localhost:3000"},
+    {"key":"token","value":""}
+  ]
+}

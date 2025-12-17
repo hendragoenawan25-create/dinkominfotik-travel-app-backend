@@ -45,6 +45,8 @@ const remove = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
+const attachmentModel = require('../models/attachmentModel');
+
 const approve = async (req, res, next) => {
   try {
     const travel = await travelModel.getTravelById(req.params.id);
@@ -59,4 +61,33 @@ const approve = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-module.exports = { create, list, get, update, remove };
+const uploadAttachment = async (req, res, next) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+    const travel = await travelModel.getTravelById(req.params.id);
+    if (!travel) return res.status(404).json({ error: 'Not found' });
+    if (travel.user_id !== req.userId) return res.status(403).json({ error: 'Forbidden' });
+    const saved = await attachmentModel.createAttachment({ travelId: req.params.id, filename: req.file.originalname, filepath: req.file.path, uploadedBy: req.userId });
+    res.status(201).json(saved);
+  } catch (err) { next(err); }
+};
+
+const listAttachments = async (req, res, next) => {
+  try {
+    const travel = await travelModel.getTravelById(req.params.id);
+    if (!travel) return res.status(404).json({ error: 'Not found' });
+    if (travel.user_id !== req.userId) return res.status(403).json({ error: 'Forbidden' });
+    const files = await attachmentModel.getAttachmentsByTravel(req.params.id);
+    res.json(files);
+  } catch (err) { next(err); }
+};
+
+const deleteAttachment = async (req, res, next) => {
+  try {
+    const att = await attachmentModel.deleteAttachment(req.params.attId);
+    if (!att) return res.status(404).json({ error: 'Not found' });
+    res.json(att);
+  } catch (err) { next(err); }
+};
+
+module.exports = { create, list, get, update, remove, approve, uploadAttachment, listAttachments, deleteAttachment };

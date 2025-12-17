@@ -17,5 +17,9 @@ CREATE TABLE IF NOT EXISTS travels (
   destination TEXT,
   start_date DATE,
   end_date DATE,
+  status TEXT DEFAULT 'pending',
+  approver_id INTEGER REFERENCES users(id),
+  approval_date TIMESTAMP,
+  notes TEXT,
   created_at TIMESTAMP DEFAULT now()
 );

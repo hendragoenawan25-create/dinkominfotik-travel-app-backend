@@ -1,4 +1,5 @@
 const travelModel = require('../models/travelModel');
+const userModel = require('../models/userModel');
 
 const create = async (req, res, next) => {
   try {
@@ -41,6 +42,20 @@ const remove = async (req, res, next) => {
     if (travel.user_id !== req.userId) return res.status(403).json({ error: 'Forbidden' });
     const deleted = await travelModel.deleteTravel(req.params.id);
     res.json(deleted);
+  } catch (err) { next(err); }
+};
+
+const approve = async (req, res, next) => {
+  try {
+    const travel = await travelModel.getTravelById(req.params.id);
+    if (!travel) return res.status(404).json({ error: 'Not found' });
+    const user = await userModel.findById(req.userId);
+    if (!user || user.role !== 'admin') return res.status(403).json({ error: 'Forbidden' });
+    const { action, notes } = req.body;
+    if (!action || !['approve', 'reject'].includes(action)) return res.status(400).json({ error: 'Invalid action' });
+    const status = action === 'approve' ? 'approved' : 'rejected';
+    const updated = await travelModel.updateTravel(req.params.id, { status, approver_id: req.userId, approval_date: new Date(), notes });
+    res.json(updated);
   } catch (err) { next(err); }
 };
 
